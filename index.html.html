@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulador El Corte Inglés</title>
+  
+  <!-- Icono personalizado para el escritorio (PWA / Acceso directo) -->
+  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2344/2344132.png">
+  <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/2344/2344132.png">
+  
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Simulador">
+  <meta name="theme-color" content="#006633">
+
+  <style>
+    :root {
+      --primary: #006633;
+      --primary-dark: #004d26;
+      --bg: #f4f6f8;
+      --card-bg: #ffffff;
+      --text: #1a1a1a;
+      --text-muted: #666666;
+      --border: #e0e0e0;
+      --alert-bg: #ffebee;
+      --alert-border: #d32f2f;
+      --alert-text: #c62828;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      padding: 24px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      font-size: 1.35rem;
+      color: var(--primary);
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .header p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Desplegable Opciones */
+    details.options-dropdown {
+      background: #f8f9fa;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 20px;
+      overflow: hidden;
+      transition: all 0.2s ease;
+    }
+
+    details.options-dropdown summary {
+      padding: 12px 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+      outline: none;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    details.options-dropdown summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.options-dropdown summary::after {
+      content: "⚙️";
+      font-size: 0.9rem;
+      opacity: 0.7;
+    }
+
+    .option-content {
+      padding: 12px 16px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .option-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .option-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .option-desc {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Switch Toggle */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider-toggle {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #ccc;
+      transition: .3s;
+      border-radius: 24px;
+    }
+
+    .slider-toggle:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .3s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider-toggle {
+      background-color: var(--primary);
+    }
+
+    input:checked + .slider-toggle:before {
+      transform: translateX(20px);
+    }
+
+    .control-group {
+      margin-bottom: 20px;
+    }
+
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .value-badge {
+      display: flex;
+      align-items: center;
+      background: #f0f7f3;
+      border: 1px solid #c8e6c9;
+      border-radius: 8px;
+      padding: 4px 8px;
+    }
+
+    .value-badge input {
+      width: 70px;
+      border: none;
+      background: transparent;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-align: right;
+      outline: none;
+    }
+
+    .value-badge span {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-left: 2px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 5px;
+      background: #e0e0e0;
+      outline: none;
+      margin-top: 8px;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--primary);
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      transition: transform 0.1s ease, background 0.2s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:active {
+      transform: scale(1.15);
+      background: var(--primary-dark);
+    }
+
+    .range-limits {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .result-card {
+      padding: 20px;
+      border-radius: 12px;
+      background: #f0f7f3;
+      border: 1px solid #c8e6c9;
+      transition: all 0.2s ease;
+    }
+
+    .result-card.alert {
+      background: var(--alert-bg);
+      border-color: var(--alert-border);
+      color: var(--alert-text);
+    }
+
+    .result-header {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--primary);
+      margin-bottom: 12px;
+    }
+
+    .result-card.alert .result-header {
+      color: var(--alert-border);
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+
+    .row .label {
+      color: var(--text-muted);
+    }
+
+    .row .value {
+      font-weight: 600;
+    }
+
+    .divider {
+      height: 1px;
+      background: #d0e3d4;
+      margin: 14px 0;
+    }
+
+    .highlight-row {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .highlight-row .monthly-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .highlight-row .monthly-value {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>Simulador El Corte Inglés</h1>
+    <p>Ajusta el importe y el plazo deslizando</p>
+  </div>
+
+  <!-- Desplegable Opciones -->
+  <details class="options-dropdown">
+    <summary>Opciones</summary>
+    <div class="option-content">
+      <div class="option-info">
+        <span class="option-title">Para personal</span>
+        <span class="option-desc">Sin gastos. 0% TIN los primeros 12 meses</span>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="esPersonalCheck" onchange="calcular()">
+        <span class="slider-toggle"></span>
+      </label>
+    </div>
+  </details>
+
+  <div class="control-group">
+    <div class="label-row">
+      <label for="importeRange">Importe de la compra</label>
+      <div class="value-badge">
+        <input type="number" id="importeInput" value="300" min="45" max="3000" step="5" oninput="syncFromInput('importe')">
+        <span>€</span>
+      </div>
+    </div>
+    <input type="range" id="importeRange" min="45" max="3000" step="5" value="300" oninput="syncFromRange('importe')">
+    <div class="range-limits">
+      <span>45 €</span>
+      <span>3.000 €</span>
+    </div>
+  </div>
+
+  <div class="control-group">
+    <div class="label-row">
+      <label for="plazoRange">Plazo de financiación</label>
+      <div class="value-badge">
+        <input type="number" id="plazoInput" value="3" min="1" max="24" oninput="syncFromInput('plazo')">
+        <span id="plazoUnit">meses</span>
+      </div>
+    </div>
+    <input type="range" id="plazoRange" min="1" max="24" step="1" value="3" oninput="syncFromRange('plazo')">
+    <div class="range-limits">
+      <span>1 mes</span>
+      <span>24 meses</span>
+    </div>
+  </div>
+
+  <div id="resultado" class="result-card"></div>
+</div>
+
+<script>
+function obtenerGastos(imp) {
+  if (imp <= 45) return 0;
+  if (imp <= 90) return 1.00;
+  if (imp <= 125) return 2.00;
+  if (imp <= 250) return 3.00;
+  if (imp <= 350) return 6.00;
+  if (imp <= 600) return 8.50;
+  if (imp <= 800) return 15.00;
+  if (imp <= 1000) return 20.00;
+  return 25.00;
+}
+
+function updateTrackProgress(rangeEl) {
+  const min = parseFloat(rangeEl.min);
+  const max = parseFloat(rangeEl.max);
+  const val = parseFloat(rangeEl.value);
+  const percentage = ((val - min) / (max - min)) * 100;
+  rangeEl.style.background = `linear-gradient(to right, var(--primary) 0%, var(--primary) ${percentage}%, #e0e0e0 ${percentage}%, #e0e0e0 100%)`;
+}
+
+function syncFromRange(type) {
+  if (type === 'importe') {
+    const val = document.getElementById('importeRange').value;
+    document.getElementById('importeInput').value = val;
+    updateTrackProgress(document.getElementById('importeRange'));
+  } else {
+    const val = document.getElementById('plazoRange').value;
+    document.getElementById('plazoInput').value = val;
+    document.getElementById('plazoUnit').textContent = val == 1 ? 'mes' : 'meses';
+    updateTrackProgress(document.getElementById('plazoRange'));
+  }
+  calcular();
+}
+
+function syncFromInput(type) {
+  if (type === 'importe') {
+    const val = document.getElementById('importeInput').value;
+    const range = document.getElementById('importeRange');
+    if (val >= 45 && val <= 3000) {
+      range.value = val;
+      updateTrackProgress(range);
+    }
+  } else {
+    const val = document.getElementById('plazoInput').value;
+    const range = document.getElementById('plazoRange');
+    if (val >= 1 && val <= 24) {
+      range.value = val;
+      document.getElementById('plazoUnit').textContent = val == 1 ? 'mes' : 'meses';
+      updateTrackProgress(range);
+    }
+  }
+  calcular();
+}
+
+function calcular() {
+  const P = parseFloat(document.getElementById('importeInput').value);
+  const n = parseInt(document.getElementById('plazoInput').value);
+  const esPersonal = document.getElementById('esPersonalCheck').checked;
+  const divRes = document.getElementById('resultado');
+
+  if (isNaN(P) || P <= 0) {
+    divRes.style.display = 'none';
+    return;
+  }
+
+  divRes.style.display = 'block';
+
+  // MODO PARA PERSONAL
+  if (esPersonal) {
+    divRes.className = 'result-card';
+    
+    if (n <= 12) {
+      const cuota = P / n;
+      divRes.innerHTML = `
+        <div class="result-header">👤 Financiación Personal (≤ 12 Meses)</div>
+        <div class="row"><span class="label">Importe compra:</span><span class="value">${P.toFixed(2)} €</span></div>
+        <div class="row"><span class="label">Gastos de gestión:</span><span class="value">0,00 €</span></div>
+        <div class="row"><span class="label">Intereses (TIN 0%):</span><span class="value">0,00 €</span></div>
+        <div class="row"><span class="label">Total a pagar:</span><span class="value">${P.toFixed(2)} €</span></div>
+        <div class="divider"></div>
+        <div class="highlight-row">
+          <span class="monthly-label">${n} ${n === 1 ? 'cuota de' : 'cuotas fijas de'}</span>
+          <span class="monthly-value">${cuota.toFixed(2)} € / mes</span>
+        </div>
+      `;
+    } else {
+      const amortizacionMensual = P / n;
+      const pagado12Meses = amortizacionMensual * 12;
+      const pendiente = P - pagado12Meses;
+      
+      const mesesRestantes = n - 12;
+      const r = 0.16 / 12;
+      
+      const cuotaRestante = pendiente * (r * Math.pow(1 + r, mesesRestantes)) / (Math.pow(1 + r, mesesRestantes) - 1);
+      const totalPagadoRestante = cuotaRestante * mesesRestantes;
+      const interesesRestantes = totalPagadoRestante - pendiente;
+      const totalFinal = P + interesesRestantes;
+
+      divRes.innerHTML = `
+        <div class="result-header">👤 Financiación Personal (${n} Meses)</div>
+        <div class="row"><span class="label">Importe compra:</span><span class="value">${P.toFixed(2)} €</span></div>
+        <div class="row"><span class="label">Gastos de gestión:</span><span class="value">0,00 €</span></div>
+        <div class="row"><span class="label">Intereses (Meses 13 al ${n}):</span><span class="value">${interesesRestantes.toFixed(2)} €</span></div>
+        <div class="row"><span class="label">Total a pagar:</span><span class="value">${totalFinal.toFixed(2)} €</span></div>
+        <div class="divider"></div>
+        <div class="highlight-row">
+          <span class="monthly-label">Primeras 12 cuotas (TIN 0%)</span>
+          <span class="monthly-value" style="font-size: 1.4rem;">${amortizacionMensual.toFixed(2)} € / mes</span>
+        </div>
+        <div class="highlight-row" style="margin-top: 10px;">
+          <span class="monthly-label">Siguientes ${mesesRestantes} cuotas (TIN 16%)</span>
+          <span class="monthly-value" style="font-size: 1.4rem; color: #b71c1c;">${cuotaRestante.toFixed(2)} € / mes</span>
+        </div>
+      `;
+    }
+    return;
+  }
+
+  // MODO ESTÁNDAR
+  if (n === 3) {
+    if (P < 45.01) {
+      divRes.className = 'result-card alert';
+      divRes.innerHTML = `
+        <div class="result-header">⚠️ Importe mínimo de 3 meses</div>
+        <p style="font-size:0.9rem;">Para la opción a 3 meses el importe mínimo es de 45,01 €.</p>
+      `;
+      return;
+    }
+
+    const gastos = obtenerGastos(P);
+    const total = P + gastos;
+    const cuota = total / 3;
+
+    if (cuota < 25) {
+      divRes.className = 'result-card alert';
+      divRes.innerHTML = `
+        <div class="result-header">⚠️ Cuota inferior al mínimo</div>
+        <p style="font-size:0.9rem;">La cuota mensual (${cuota.toFixed(2)} €) debe ser de al menos 25,00 €/mes.</p>
+      `;
+      return;
+    }
+
+    divRes.className = 'result-card';
+    divRes.innerHTML = `
+      <div class="result-header">🛒 Desglose (3 meses - TIN 0%)</div>
+      <div class="row"><span class="label">Importe compra:</span><span class="value">${P.toFixed(2)} €</span></div>
+      <div class="row"><span class="label">Gastos gestión:</span><span class="value">${gastos.toFixed(2)} €</span></div>
+      <div class="row"><span class="label">Total a financiar:</span><span class="value">${total.toFixed(2)} €</span></div>
+      <div class="divider"></div>
+      <div class="highlight-row">
+        <span class="monthly-label">3 cuotas fijas de</span>
+        <span class="monthly-value">${cuota.toFixed(2)} € / mes</span>
+      </div>
+    `;
+  } else {
+    const r = 0.16 / 12;
+    const cuota = (n === 1) ? P * (1 + r) : P * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+
+    if (cuota < 25) {
+      divRes.className = 'result-card alert';
+      divRes.innerHTML = `
+        <div class="result-header">⚠️ Cuota inferior al mínimo</div>
+        <p style="font-size:0.9rem;">La cuota mensual (${cuota.toFixed(2)} €) debe ser de al menos 25,00 €/mes.</p>
+      `;
+      return;
+    }
+
+    const totalAdeudado = cuota * n;
+    const intereses = totalAdeudado - P;
+
+    divRes.className = 'result-card';
+    divRes.innerHTML = `
+      <div class="result-header">📊 Simulación (${n} ${n === 1 ? 'mes' : 'meses'} - TIN 16%)</div>
+      <div class="row"><span class="label">Importe crédito:</span><span class="value">${P.toFixed(2)} €</span></div>
+      <div class="row"><span class="label">Intereses totales:</span><span class="value">${intereses.toFixed(2)} €</span></div>
+      <div class="row"><span class="label">Total adeudado:</span><span class="value">${totalAdeudado.toFixed(2)} €</span></div>
+      <div class="divider"></div>
+      <div class="highlight-row">
+        <span class="monthly-label">Cuota fija mensual</span>
+        <span class="monthly-value">${cuota.toFixed(2)} € / mes</span>
+      </div>
+    `;
+  }
+}
+
+updateTrackProgress(document.getElementById('importeRange'));
+updateTrackProgress(document.getElementById('plazoRange'));
+calcular();
+</script>
+
+</body>
+</html>
